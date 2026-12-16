@@ -1,7 +1,7 @@
 from PIL import Image
 
-from gen import workflows
-from gen.jobs import _fit
+from brain.gen import workflows
+from brain.gen.jobs import _fit
 
 
 def test_fit_keeps_pixel_budget():

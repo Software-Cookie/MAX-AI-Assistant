@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MAX</string>
+    <string name="accessibility_description">Lets MAX press Send in WhatsApp, tap buttons by name and type text when you ask it to. MAX only acts when you give it a command; it does not record or upload what is on your screen.</string>
+</resources>

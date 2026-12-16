@@ -1,158 +1,206 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="MAX: a private, voice-first AI assistant that runs on your own PC" width="100%">
+<img src=".github/assets/banner.svg" alt="MAX: one voice assistant for your laptop, Android phone and iPad" width="100%">
 
 <br>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/Software-Cookie/MAX-AI-Assistant/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/Software-Cookie/MAX-AI-Assistant/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-33424f?style=for-the-badge&logo=python&logoColor=FFD43B)
-![FastAPI](https://img.shields.io/badge/FastAPI-33424f?style=for-the-badge&logo=fastapi&logoColor=009688)
-![Ollama](https://img.shields.io/badge/Ollama-33424f?style=for-the-badge&logo=ollama&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-33424f?style=for-the-badge&logo=windows11&logoColor=0078D4)
-![Tailscale](https://img.shields.io/badge/Tailscale-33424f?style=for-the-badge&logo=tailscale&logoColor=white)
+![Python](https://img.shields.io/badge/Python-1b2140?style=for-the-badge&logo=python&logoColor=FFD43B)
+![FastAPI](https://img.shields.io/badge/FastAPI-1b2140?style=for-the-badge&logo=fastapi&logoColor=009688)
+![Android](https://img.shields.io/badge/Android-1b2140?style=for-the-badge&logo=android&logoColor=3DDC84)
+![Windows](https://img.shields.io/badge/Windows-1b2140?style=for-the-badge&logo=windows11&logoColor=0078D4)
+![Tailscale](https://img.shields.io/badge/Tailscale-1b2140?style=for-the-badge&logo=tailscale&logoColor=white)
 
-**[Requirements](#1-what-you-need) · [Install](#2-install-once-about-1-hour-mostly-downloads) · [Run](#3-run-max) · [Use it](#4-use-it) · [Phone and iPad](#6-phone-and-ipad) · [Help](#8-if-something-doesnt-work)**
+**[What it does](#what-max-does) · [Set up the laptop](#1-set-up-the-laptop) · [Phone](#3-connect-your-android-phone) · [iPad](#4-connect-your-ipad) · [Use it](#5-talk-to-max) · [Help](#8-if-something-doesnt-work)**
 
 </div>
 
 <br>
 
-MAX runs on your own Windows PC. You talk to it ("Hey Max…") or type to it, and it answers, controls your
-laptop, makes images and remembers past conversations. Your phone and iPad can use it too, privately, over
-Tailscale.
+MAX is a voice assistant that runs on your Windows laptop. Say "Hey Max", tap the orb on your phone, or
+type, and MAX does it: opens apps, sends WhatsApp messages and texts, sets alarms, searches the web, plays
+music, controls windows, makes images and answers questions. Your laptop, Android phone and iPad are
+connected to the same MAX at the same time, so you can ask from one device and have it happen on another.
 
-- **Private by default.** OFFLINE mode keeps everything on your PC. In ONLINE mode MAX can use free cloud
-  models and the internet, and it tells you every time something leaves the PC.
-- **Free models.** Qwen3 through Ollama (brain), Whisper (hearing), Kokoro (voice), ComfyUI (images).
+- **Fast.** Common commands ("send hi to Teja", "open Chrome", "set a timer for 10 minutes") are understood
+  instantly, without asking an AI model. Everything else goes to fast free cloud models (Groq, Gemini,
+  OpenRouter) when you're online, with the laptop's own model as the backup.
+- **Private.** MAX runs on your laptop. Your phone and iPad reach it over Tailscale, a private network
+  only your own devices can join. Offline mode keeps everything on the laptop.
+
+<p align="center"><img src="docs/images/app-chat.png" alt="The MAX app on the laptop: the voice orb in the middle, chat, devices and contacts in the sidebar" width="80%"></p>
+
+## What MAX does
+
+| Say or type | What happens |
+|---|---|
+| "Send hi to Teja" | Sends "hi" to Teja on WhatsApp, from the laptop |
+| "Text mom I'm on my way" | Sends an SMS from your phone |
+| "Tell Rahul on WhatsApp from my phone that the meeting moved to 5" | Sends from your phone's WhatsApp |
+| "Call mom" | Your phone calls her |
+| "Open Spotify and set the volume to 30" | Done on the laptop in about a second |
+| "Play Believer on YouTube" / "Search lofi beats on YouTube" | Opens it in your browser |
+| "Wake me up at 6:30" / "Set a timer for 10 minutes" | Alarm on your phone's clock, or spoken on the laptop |
+| "Remind me to drink water in 20 minutes" | MAX says it out loud when it's time |
+| "Open Instagram on my phone" / "Turn on the flashlight" / "Find my phone" | Happens on the phone |
+| "Minimize Chrome", "New tab", "Type see you at 5", "Press Ctrl+S" | Controls the laptop's windows and keyboard |
+| "What's on my screen?" | MAX looks at the screen and explains it |
+| "Make an image of a lighthouse at dusk" | The image appears in **Images** |
+
+The full list is in [docs/USAGE.md](docs/USAGE.md).
 
 ---
 
-## 1. What you need
+## 1. Set up the laptop
 
-| | Minimum | Recommended |
-|---|---|---|
-| Windows | 10 or 11 with `winget` | Windows 11 |
-| Graphics card | none (runs on CPU, slowly) | NVIDIA with 4 GB+ video memory |
-| Memory (RAM) | 8 GB | 16 GB |
-| Free disk space | 25 GB | 40 GB on an SSD |
-| Internet | for the one-time download (~17 GB) | |
+**You need:** Windows 10 or 11, 8 GB of RAM (16 GB is better), 25 GB of free disk space, and about an hour
+for the first download. An NVIDIA graphics card with 4 GB or more makes the offline models fast, but isn't
+required when you use the cloud models.
 
-## 2. Install (once, about 1 hour, mostly downloads)
-
-1. Download or clone this repository, for example to `D:\MAX-app`:
+1. Download this project, for example to `D:\MAX-app`:
 
    ```powershell
    git clone https://github.com/Software-Cookie/MAX-AI-Assistant.git D:\MAX-app
    ```
 
-2. Open **PowerShell** in that folder (in File Explorer: *File → Open Windows PowerShell*).
-3. Run:
+2. Open PowerShell in that folder (in File Explorer: **File > Open Windows PowerShell**) and run the installer:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File setup\install.ps1
    ```
 
-   Useful options: `-DataDir E:\MAX` (where chats, models and images are stored; the default is `D:\MAX`),
-   `-SkipImages` (no image generation), `-SkipTailscale` (no phone/iPad access).
+   It installs Python packages, Ollama, ComfyUI, Tailscale and the models that suit your laptop. It also
+   adds **MAX** to the Start menu. It's safe to run again if anything stops halfway. Options:
+   `-DataDir E:\MAX` (where chats and models are kept, default `D:\MAX`), `-SkipImages`, `-SkipTailscale`.
 
-The installer sets up Python, Ollama, ComfyUI and Tailscale, downloads the right models for your graphics
-card, then runs a health check. It's safe to run again if anything fails halfway.
+3. Add free cloud keys so MAX answers quickly. Copy `.env.example` to `.env`, then paste in the keys you
+   want. Each one takes a minute to create, and all are free:
 
-## 3. Run MAX
+   | Key | Where to get it | What it gives MAX |
+   |---|---|---|
+   | `GROQ_API_KEY` | [console.groq.com/keys](https://console.groq.com/keys) | The fastest answers (most requests use this) |
+   | `GEMINI_API_KEY` | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Backup answers, and reading screenshots |
+   | `OPENROUTER_API_KEY` | [openrouter.ai/keys](https://openrouter.ai/keys) | A second backup |
+   | `BRAVE_API_KEY` | [api-dashboard.search.brave.com](https://api-dashboard.search.brave.com) | Searching the internet to answer questions |
 
-**Start everything with one command:**
+4. Open **MAX** from the Start menu. The first start takes up to a minute while the models load. Then tap
+   the **Offline** pill at the top once so it says **Online**. MAX remembers this choice.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File setup\start.ps1
-```
+5. Check everything: `.venv\Scripts\max doctor`. Every line should say OK. A WARN line is an optional
+   extra, and each one prints the command that fixes it.
 
-Or step by step:
+**Start MAX when you log in:**
+`powershell -ExecutionPolicy Bypass -File setup\install_windows_app.ps1 -Autostart`. MAX then waits in the
+tray. Press **Ctrl+Alt+M** anywhere to talk.
 
-```powershell
-.venv\Scripts\max doctor     # health check: every line should say OK
-.venv\Scripts\max serve      # starts MAX (the log says "listening for 'Hey Max'")
-```
+**WhatsApp from the laptop:** install WhatsApp from the Microsoft Store and link it to your phone once.
+MAX types and sends the message in that app for you.
 
-**Open the app on this PC.** In a second PowerShell window:
+## 2. Add your contacts
 
-```powershell
-.venv\Scripts\max token add laptop
-```
+MAX needs names and numbers to message people. Use any of these:
 
-Open the `http://127.0.0.1:8765/#token=…` link it prints. Your browser remembers it. Click the install
-icon in the address bar to get MAX as its own app window.
+- **From the phone app** (easiest): open **Contacts** and tap **Sync from this phone**. It syncs again
+  once a day.
+- **From a file:** export your contacts as a `.vcf` file (Google Contacts: **Export > vCard**), then tap
+  **Contacts > Import file**, or run `.venv\Scripts\max contacts import contacts.vcf`.
+- **One at a time:** fill in the form at the top of **Contacts** and tap **Save**, or run
+  `.venv\Scripts\max contacts add "Teja" +919848012345`.
 
-**Start MAX automatically when you log in:**
+The **Also called** field gives someone a second name, such as "Amma" for Mom. MAX matches names even
+when speech recognition spells them a little differently. If a name could mean two people, MAX asks which
+one before sending.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File setup\autostart.ps1           # turn on
-powershell -ExecutionPolicy Bypass -File setup\autostart.ps1 -Remove   # turn off
-```
+## 3. Connect your Android phone
 
-## 4. Use it
+1. **Join the private network.** Install Tailscale on the phone (Play Store) and sign in with the same
+   account as the laptop. Once, in the [Tailscale admin console](https://login.tailscale.com/admin/dns),
+   open **DNS** and turn on **MagicDNS** and **HTTPS Certificates**.
+2. **Install the MAX app.** On the laptop, open MAX, go to **Devices** and tap **Add device**. Type the
+   name `phone`, tap **Create pairing code**, and choose **Android app**. On the phone, open the
+   `https://<your laptop>.ts.net/download` address shown under the code in Chrome, and install the app.
+   Android asks you to allow installs from Chrome the first time.
+3. **Pair it.** Scan the code on the laptop screen with the phone's camera and tap the link. The MAX app
+   opens, already connected.
+4. **Give it permissions.** The app shows a short checklist. Tap **Allow** for the microphone, contacts,
+   calls and SMS. Turn on MAX in **Accessibility** so it can press Send in WhatsApp. Allow it to run in the
+   background so it stays connected. Then tap **Open MAX**.
 
-| Say or type | What happens |
+The laptop and phone now share one MAX. Say "open YouTube on my phone" from the laptop, or tap the orb on
+the phone and say "minimize Chrome on the laptop".
+
+The app is already built at `dist\MAX-Android.apk`. To rebuild it after changing the code:
+`powershell -ExecutionPolicy Bypass -File setup\build_android.ps1`.
+
+## 4. Connect your iPad
+
+1. Install Tailscale on the iPad (App Store) and sign in with the same account.
+2. On the laptop: **Devices > Add device**, name it `ipad`, choose **iPad or browser**.
+3. Scan the code with the iPad's camera and open the link in Safari. Tap **Share > Add to Home Screen**.
+   MAX is now an app icon on the iPad.
+4. Optional: make three Apple Shortcuts so MAX can set iPad timers and alarms and send messages. The
+   steps are in [docs/SETUP.md](docs/SETUP.md#ipad-shortcuts).
+
+iPadOS doesn't let one app control another, so on the iPad MAX can talk, answer, open apps that have links,
+and run your Shortcuts after one tap. It can't listen while the app is closed.
+
+## 5. Talk to MAX
+
+| Where | How |
 |---|---|
-| "Hey Max, open Spotify and set volume to 30" | Done on the laptop in about a second |
-| "What's on my screen?" | MAX looks at the screen and explains it |
-| "Make an image of a lighthouse at dusk" | Image appears in **Images** when ready |
-| "Remember that my name is Siva" | Saved to long-term memory |
-| "Go online" / "Go offline" | Switches mode (MAX says it out loud) |
-| "Search the internet for today's weather in Hyderabad" | ONLINE only: searches, reads the page, cites it |
-| "What did we talk about the GPU upgrade?" | Finds the earlier chats, by headline and date |
-| "What did we work on this week?" | Lists recent chats with summaries |
+| Laptop | Say **"Hey Max"** and your request. You have 6 seconds to follow up without "Hey Max". Or press **Ctrl+Alt+M**. |
+| Phone and iPad | Tap the orb and speak. Tap again to finish early. |
+| Anywhere | Type in the message box. |
 
-Risky actions (deleting files, shutting down, running commands) always ask "confirm?" first. After MAX
-reads a web page or the screen, even typing and opening things need your confirmation, so text on a
-website can't take control of your PC. Every action is logged under **Activity**.
+The orb shows what MAX is doing and moves with your voice: **indigo** means waiting, **cyan** means
+listening, **amber** means working, and **violet** means speaking. To interrupt, say "Hey Max, stop" on
+the laptop, or just start talking on the phone. Under each answer MAX shows which model replied.
 
-**Your chat history:** every conversation is saved in `D:\MAX\data\max.db`. A readable index of all chats
-(headline, date, summary) is written to `D:\MAX\memory\chat_index.md` with each daily backup, or right
-away with `.venv\Scripts\max backup`.
+Actions that can't be undone (deleting files, shutting down, running commands) always ask you to confirm
+first. Every action MAX takes is listed under **Activity**.
 
-## 5. Optional: keys for ONLINE mode
-
-Copy `.env.example` to `.env` and fill in only what you want. All have free tiers.
-
-| Key | Gives MAX |
-|---|---|
-| `BRAVE_API_KEY` | Internet search ([free key](https://api-dashboard.search.brave.com)) |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | Faster, smarter answers for hard questions |
-| `POLLINATIONS_API_KEY`, `HF_TOKEN` | Cloud image generation if your GPU is busy or too small |
-
-Without keys MAX still works fully offline. Restart MAX after editing `.env`.
-
-## 6. Phone and iPad
-
-MAX only listens on your PC. Phones reach it privately through Tailscale (never public internet):
-
-1. Install Tailscale on the PC, phone and iPad, signed in to the same account.
-2. In the Tailscale admin console → **DNS**: enable **MagicDNS** and **HTTPS Certificates**.
-3. On the PC: `tailscale serve --bg 8765`
-4. `.venv\Scripts\max token add phone`, then open the printed link (or scan the QR code) on the phone.
-5. Android: Chrome menu → *Install app*. iPad: Share → *Add to Home Screen*.
-
-Lost a device? `.venv\Scripts\max token revoke phone`.
-
-## 7. Everyday commands
+## 6. Everyday commands
 
 ```powershell
-.venv\Scripts\max serve           # run MAX
-.venv\Scripts\max doctor          # check everything
-.venv\Scripts\max chat            # chat in the terminal
-.venv\Scripts\max token list      # paired devices
-.venv\Scripts\max backup          # back up chats + memory now (also automatic, daily)
-.venv\Scripts\max bench-images    # how fast images are on your GPU
+.venv\Scripts\max doctor          # check everything (each problem prints its fix)
+.venv\Scripts\max app             # open the MAX window (--mini for only the floating orb)
+.venv\Scripts\max pair phone      # make a pairing link and QR code in the terminal
+.venv\Scripts\max contacts list   # the people MAX can message
+.venv\Scripts\max token list      # paired devices (revoke one: max token revoke phone)
+.venv\Scripts\max serve           # run MAX without the window
+.venv\Scripts\max backup          # back up chats and memory now (also automatic, daily)
 ```
+
+## 7. How the project is organised
+
+```text
+brain/          the assistant itself
+  core/         server, sessions, instant command parser, agent, devices
+  llm/          cloud models (Groq, Gemini, OpenRouter) and the laptop's Ollama model
+  tools/        apps, windows, messaging, phone actions, timers, web, files
+  voice/        wake word, speech-to-text (Whisper or Groq), text-to-speech (Kokoro)
+  memory/       chats, long-term memory, contacts
+  gen/          image generation (ComfyUI, cloud backups)
+  workflows/    ComfyUI templates for each image style
+apps/
+  web/          the MAX app UI that every device uses, with the voice orb
+  windows/      the Windows app: window, tray icon, floating orb, Ctrl+Alt+M
+  android/      the Android app (Kotlin): runs actions on the phone
+setup/          installer, start scripts, Android build, icons, the PDF guide
+docs/           setup, usage, architecture, troubleshooting, image models
+tests/          automated tests (python -m pytest)
+```
+
+How the pieces fit together, and why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 8. If something doesn't work
 
 Run `.venv\Scripts\max doctor` first. It names the broken part and how to fix it. Logs are in
-`D:\MAX\logs\max.log`. Common fixes are in [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+`D:\MAX\logs\max.log`. Common problems and fixes: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
 
-More detail: [docs/SETUP.md](docs/SETUP.md) (full setup), [docs/USAGE.md](docs/USAGE.md) (all voice
-commands), [docs/IMAGES.md](docs/IMAGES.md) (image models).
-
+More detail: [docs/SETUP.md](docs/SETUP.md) (full setup), [docs/USAGE.md](docs/USAGE.md) (everything you
+can say), [docs/IMAGES.md](docs/IMAGES.md) (image models). A printable guide with all of it:
+`python setup\make_guide_pdf.py`.
 
 <div align="center">
 <br>

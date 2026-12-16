@@ -1,5 +1,5 @@
-from core.text import CODE_NOTE, SpeechChunker, clean_for_speech, match_wake, parse_confirmation, strip_think
-from llm.base import ThinkFilter
+from brain.core.text import CODE_NOTE, SpeechChunker, clean_for_speech, match_wake, parse_confirmation, strip_think
+from brain.llm.base import ThinkFilter
 
 PHRASES = ["hey max", "hi max", "okay max", "ok max"]
 
@@ -59,3 +59,15 @@ def test_think_filter_streaming():
     out = "".join(f.feed(p) for p in ["Hi <th", "ink>secret plan</thi", "nk> there"]) + f.flush()
     assert out == "Hi there"
     assert strip_think("<think>x</think>Answer") == "Answer"
+
+
+def test_echo_detection():
+    from brain.core.text import is_echo
+
+    said = ["I can't send messages to WhatsApp right now.", "Volume increased to 100%."]
+    assert is_echo("I can't send messages to what's happening.", said)
+    assert is_echo("volume increased to 100", said)
+    assert is_echo("messages to WhatsApp right now", said)        # the tail of a sentence
+    assert not is_echo("send hi to Teja", said)
+    assert not is_echo("open chrome", said)
+    assert not is_echo("ok", said)

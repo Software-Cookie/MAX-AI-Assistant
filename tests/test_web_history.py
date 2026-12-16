@@ -5,11 +5,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from memory.journal import write_chat_index
-from memory.store import Store
-from tools import web
-from tools.history import read_past_chat, recent_chats, search_past_chats, terms_of
-from tools.registry import ToolContext, ToolFailure
+from brain.memory.journal import write_chat_index
+from brain.memory.store import Store
+from brain.tools import web
+from brain.tools.history import read_past_chat, recent_chats, search_past_chats, terms_of
+from brain.tools.registry import ToolContext, ToolFailure
 
 
 def online_ctx(mode="online", **kw):
@@ -57,7 +57,7 @@ def test_html_to_text_drops_scripts_and_keeps_title():
 
 
 def test_web_tools_are_untrusted(cfg):
-    from tools import build_registry
+    from brain.tools import build_registry
 
     t = build_registry(cfg).tools
     assert t["search_internet"].untrusted_output and t["read_webpage"].untrusted_output

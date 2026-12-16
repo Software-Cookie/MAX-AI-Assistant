@@ -2,10 +2,10 @@ import asyncio
 
 import pytest
 
-from core.agent import Turn
-from core.app import Max
-from llm.base import LLMError
-from llm.router import Router
+from brain.core.agent import Turn
+from brain.core.app import Max
+from brain.llm.base import LLMError
+from brain.llm.router import Router
 from tests.conftest import ScriptedLLM, fake_embed
 
 
@@ -52,15 +52,48 @@ async def test_plain_answer_is_streamed_and_saved(app):
 
 
 async def test_tool_loop(app):
-    llm = ScriptedLLM([{"text": "Saving.", "tools": [("remember", {"fact": "User likes chess"})]}, "Saved it."])
+    """An information tool (its result needs explaining) goes back to the model for the answer."""
+    await app.memory.remember("User likes chess")
+    llm = ScriptedLLM([{"text": "Checking.", "tools": [("list_memories", {})]}, "You like chess."])
+    use(app, llm)
+    out, events, cid = await run(app, "what do you know about me")
+    assert [e["status"] for e in events if e["type"] == "tool"] == ["running", "done"]
+    second = llm.calls[1]["messages"]
+    assert second[-1]["role"] == "tool" and "chess" in second[-1]["content"]
+    assert out == "Checking.\n\nYou like chess."
+    assert app.store.get_messages(cid)[-1].meta["tools"][0]["name"] == "list_memories"
+
+
+async def test_direct_action_reply_skips_second_llm_call(app):
+    """A successful action answers with its own result text: one model call instead of two."""
+    llm = ScriptedLLM([{"text": "", "tools": [("remember", {"fact": "User likes chess"})]}, "SHOULD NOT BE USED"])
     use(app, llm)
     out, events, cid = await run(app, "remember I like chess")
     assert app.memory.facts() == ["User likes chess"]
-    assert [e["status"] for e in events if e["type"] == "tool"] == ["running", "done"]
-    second = llm.calls[1]["messages"]
-    assert second[-1]["role"] == "tool" and "Remembered" in second[-1]["content"]
-    assert out == "Saving.\n\nSaved it."
+    assert len(llm.calls) == 1
+    assert "Remembered" in out and "SHOULD NOT" not in out
     assert app.store.get_messages(cid)[-1].meta["tools"][0]["name"] == "remember"
+
+
+async def test_compound_request_waits_for_every_action(app):
+    """'remember X and remember Y' names two actions: one done after round 1 isn't the end of the turn."""
+    llm = ScriptedLLM([{"text": "", "tools": [("remember", {"fact": "User likes chess"})]},
+                       {"text": "", "tools": [("remember", {"fact": "User likes tea"})]}])
+    use(app, llm)
+    out, _, _ = await run(app, "remember I like chess and remember I like tea")
+    assert len(llm.calls) == 2
+    assert sorted(app.memory.facts()) == ["User likes chess", "User likes tea"]
+
+
+def test_redundant_open_before_send_is_dropped():
+    from brain.core.agent import _drop_redundant_opens
+    from brain.llm.base import ToolCall
+
+    calls = [ToolCall("1", "open_app", {"name": "WhatsApp"}),
+             ToolCall("2", "send_message", {"contact": "Teja", "text": "hi"})]
+    assert [c.name for c in _drop_redundant_opens(calls)] == ["send_message"]
+    keep = [ToolCall("1", "open_app", {"name": "Spotify"}), ToolCall("2", "send_message", {"contact": "T", "text": "x"})]
+    assert len(_drop_redundant_opens(keep)) == 2
 
 
 async def test_fallback_to_next_provider(app):
@@ -92,15 +125,17 @@ async def test_online_notice_and_cloud_fallback(app):
     app.router = Router([ScriptedLLM(["Local answer."])], [cloud], "always")
     app.state.mode = "online"
     out, events, _ = await run(app, "Explain quantum tunnelling in detail please")
-    notices = [e["text"] for e in events if e["type"] == "notice"]
-    assert notices[0].startswith("Going online") and any("answering locally" in n for n in notices)
+    routes = [e["provider"] for e in events if e["type"] == "route"]
+    assert routes == ["gemini", "fake"]  # shown as a small badge, never spoken before the answer
+    notices = [e for e in events if e["type"] == "notice"]
+    assert any("answering locally" in n["text"] for n in notices) and not any(n.get("speak") for n in notices)
     assert out == "Local answer."
 
 
 async def test_cancel_saves_partial(app):
     class Slow(ScriptedLLM):
         async def stream(self, messages, tools=None, temperature=0.6):
-            from llm.base import LLMEvent
+            from brain.llm.base import LLMEvent
 
             yield LLMEvent("text", text="Partial ")
             await asyncio.sleep(10)

@@ -31,17 +31,19 @@ dependencies = [
   "pycaw>=20230407; sys_platform == 'win32'",
   "comtypes>=1.2; sys_platform == 'win32'",
   "screen-brightness-control>=0.20; sys_platform == 'win32'",
+  "uiautomation>=2.0.20; sys_platform == 'win32'",   # read/click any app's buttons and fields (WhatsApp, ...)
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio>=0.23"]
 wakeword = ["openwakeword>=0.6"]
+desktop = ["pywebview>=5.0", "pystray>=0.19"]   # the MAX Windows app (window, tray icon, mini orb)
 
 [project.scripts]
-max = "core.cli:main"
+max = "brain.core.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["core*", "voice*", "llm*", "tools*", "gen*", "memory*"]
+include = ["brain*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

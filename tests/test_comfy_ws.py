@@ -9,10 +9,10 @@ from fastapi import FastAPI, Request, WebSocket
 from fastapi.responses import Response
 from PIL import Image
 
-from core.config import ImageModel, ImagesCfg, Profile
-from gen.comfy import Comfy, ComfyError
-from gen.providers.local import LocalComfyProvider
-from gen.types import GenRequest, ProviderError
+from brain.core.config import ImageModel, ImagesCfg, Profile
+from brain.gen.comfy import Comfy, ComfyError
+from brain.gen.providers.local import LocalComfyProvider
+from brain.gen.types import GenRequest, ProviderError
 
 NODES = ["CheckpointLoaderSimple", "LoraLoader", "CLIPTextEncode", "CLIPSetLastLayer", "EmptyLatentImage",
          "KSampler", "VAEDecode", "VAEDecodeTiled", "SaveImage", "LatentUpscaleBy", "LoadImage", "VAEEncode",

@@ -6,10 +6,10 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
-from core.app import Max
-from core.server import create_app, origin_ok
-from tools.registry import AuditLog, Registry, ToolContext, params
-from tools.windows.files import _is_exec, _is_remote, open_file
+from brain.core.app import Max
+from brain.core.server import create_app, origin_ok
+from brain.tools.registry import AuditLog, Registry, ToolContext, params
+from brain.tools.windows.files import _is_exec, _is_remote, open_file
 
 ALL = ("win32", "linux", "darwin")
 
@@ -54,7 +54,7 @@ async def test_taint_is_per_turn(reg):
 
 
 def test_real_tools_are_flagged(cfg):
-    from tools import build_registry
+    from brain.tools import build_registry
 
     tools = build_registry(cfg).tools
     for name in ("read_screen", "list_running_apps", "find_file", "switch_window", "close_app"):
@@ -80,7 +80,7 @@ def test_open_file_allows_documents(tmp_path):
 @pytest.mark.parametrize("path", [r"\\attacker\share\doc.pdf", "//attacker/share/doc.pdf", r'"\\10.0.0.1\x"'])
 def test_open_file_refuses_network_paths(path):
     assert _is_remote(path)
-    from tools.registry import ToolFailure
+    from brain.tools.registry import ToolFailure
 
     with pytest.raises(ToolFailure, match="Network"):
         open_file(path)
@@ -139,7 +139,7 @@ def test_websocket_rejects_foreign_origin(client):
 def test_every_api_route_requires_a_token(client):
     from fastapi.routing import APIRoute
 
-    open_routes = {"/api/health", "/"}
+    open_routes = {"/api/health", "/", "/download", "/download/MAX-Android.apk"}  # the APK page has no secrets
     anon = TestClient(client.app)
     for route in client.app.routes:
         if not isinstance(route, APIRoute) or route.path in open_routes:
@@ -170,7 +170,7 @@ def test_upload_rejects_non_images_and_bombs(client, monkeypatch):
 
 
 def test_upload_size_limit(client, monkeypatch):
-    import core.server as server
+    import brain.core.server as server
 
     monkeypatch.setattr(server, "MAX_UPLOAD", 1000)
     r = client.post("/api/upload", files={"file": ("x.png", b"0" * 2000, "image/png")})

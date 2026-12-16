@@ -14,6 +14,7 @@
     4. Tailscale (private network for phone / iPad)
     5. Downloads the models that fit this machine (setup\download_models.py)
     6. Runs `max doctor`
+    7. Adds the MAX Windows app to the Start menu and desktop
 #>
 param(
   [string]$DataDir = "D:\MAX",
@@ -58,7 +59,7 @@ if (-not $py) {
 }
 if (-not (Test-Path "$Root\.venv\Scripts\python.exe")) { & $py -m venv "$Root\.venv" }
 & "$Root\.venv\Scripts\python.exe" -m pip install --upgrade pip -q
-& "$Root\.venv\Scripts\python.exe" -m pip install -e "$Root[dev]" -q
+& "$Root\.venv\Scripts\python.exe" -m pip install -e "$Root[dev,desktop]" -q
 Ok "MAX packages installed"
 if (-not (Test-Path "$Root\.env")) { Copy-Item "$Root\.env.example" "$Root\.env"; Ok ".env created (add free API keys later if you want ONLINE mode)" }
 New-Item -ItemType Directory -Force "$Root\scripts" | Out-Null
@@ -134,4 +135,9 @@ if (-not $SkipModels) {
 # ---- 6. doctor ------------------------------------------------------------
 Step "Checking everything"
 & "$Root\.venv\Scripts\max.exe" doctor
-Write-Host "`nNext:  .venv\Scripts\max serve      (or setup\autostart.ps1 to start MAX at logon)" -ForegroundColor Cyan
+
+# ---- 7. Windows app ---------------------------------------------------------
+Step "MAX Windows app (Start menu + desktop shortcut)"
+& powershell -ExecutionPolicy Bypass -File "$Root\setup\install_windows_app.ps1"
+Write-Host "`nNext: open MAX from the Start menu (it starts everything), or run  setup\start.ps1" -ForegroundColor Cyan
+Write-Host "      Start at logon:  setup\install_windows_app.ps1 -Autostart" -ForegroundColor Cyan

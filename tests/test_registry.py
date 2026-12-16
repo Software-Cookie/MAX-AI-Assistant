@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from tools.registry import CONFIRM, AuditLog, Registry, ToolContext, ToolFailure, coerce_args, params
+from brain.tools.registry import CONFIRM, AuditLog, Registry, ToolContext, ToolFailure, coerce_args, params
 
 
 @pytest.fixture
@@ -65,15 +65,14 @@ async def test_failures_are_contained(reg):
     assert not (await reg.execute("does_not_exist", {}, ToolContext(), None)).ok
 
 
-def test_client_tools_only_for_their_platform(cfg):
-    from tools import build_registry
+def test_tool_lists_and_risks(cfg):
+    from brain.tools import build_registry
 
     r = build_registry(cfg)
-    phone = {t.name for t in r.available(ToolContext(platform="android"))}
-    ipad = {t.name for t in r.available(ToolContext(platform="ios"))}
     laptop = {t.name for t in r.available(ToolContext(platform="windows"))}
-    assert "device_action" in phone and "device_action" in ipad and "device_action" not in laptop
-    assert "remember" in laptop and "generate_image" in phone
+    phone = {t.name for t in r.available(ToolContext(platform="android"))}
+    # phone_action and send_message work from every device (the laptop can drive the phone)
+    assert {"phone_action", "send_message", "remember"} <= laptop and "phone_action" in phone
     risky = {t.name for t in r.tools.values() if t.risk == CONFIRM}
     for name in ("delete_file", "move_file", "run_shell"):
         assert name in risky or name not in r.tools
@@ -85,19 +84,67 @@ def test_client_tools_only_for_their_platform(cfg):
     assert r.stable_schemas() == r.stable_schemas()
 
 
-async def test_device_action_rejected_on_laptop(cfg):
-    from tools import build_registry
+class FakeSession:
+    def __init__(self, device, platform, kind="web"):
+        import time
+
+        self.device, self.platform, self.kind, self.caps, self.connected = device, platform, kind, set(), time.time()
+        self.sent = []
+
+    async def emit_raw(self, msg):
+        self.sent.append(msg)
+
+
+def _services(*sessions, answer=(True, "Opened Instagram.")):
+    import types
+
+    from brain.core.app import Hub
+
+    hub = Hub()
+    hub.clients.update(sessions)
+    calls = []
+
+    async def device_request(session, action, timeout=25):
+        calls.append((session.device, action))
+        return answer
+
+    contacts = types.SimpleNamespace(resolve=lambda q: types.SimpleNamespace(contact=None))
+    cfg = types.SimpleNamespace(messaging=types.SimpleNamespace(default_country_code="91"))
+    return types.SimpleNamespace(hub=hub, device_request=device_request, contacts=contacts, jobs=None,
+                                 cfg=cfg), calls
+
+
+async def test_phone_action_from_laptop_reaches_the_phone(cfg):
+    from brain.tools import build_registry
 
     r = build_registry(cfg)
-    res = await r.execute("device_action", {"action": "flashlight_on"}, ToolContext(platform="windows"), None)
-    assert not res.ok and "unavailable" in res.content
-    sent = []
+    phone = FakeSession("phone", "android")
+    svc, _ = _services(phone)
+    res = await r.execute("phone_action", {"action": "torch_on"}, ToolContext(device="laptop", platform="windows",
+                                                                            services=svc), None)
+    assert res.ok and phone.sent[0]["action"]["kind"] == "torch"
 
-    async def emit(ev):
-        sent.append(ev)
 
-    res = await r.execute("device_action", {"action": "flashlight_on"}, ToolContext(platform="android", emit=emit), None)
-    assert res.ok and sent[0]["action"]["kind"] == "torch"
-    res = await r.execute("device_action", {"action": "shortcut", "target": "Max Timer", "text": "10"},
-                          ToolContext(platform="ios", emit=emit), None)
-    assert res.ok and sent[-1]["action"]["url"] == "shortcuts://run-shortcut?name=Max%20Timer&input=text&text=10"
+async def test_phone_action_uses_native_app_and_reports_missing_device(cfg):
+    from brain.tools import build_registry
+
+    r = build_registry(cfg)
+    app_phone = FakeSession("pixel", "android", kind="android-app")
+    browser_phone = FakeSession("old-phone", "android")
+    svc, calls = _services(browser_phone, app_phone)
+    res = await r.execute("phone_action", {"action": "open_app", "target": "Instagram"},
+                          ToolContext(device="laptop", platform="windows", services=svc), None)
+    assert res.ok and res.content == "Opened Instagram."
+    assert calls == [("pixel", {"kind": "open_app", "target": "Instagram", "number": "", "text": "",
+                                "cc": "91"})]
+
+    ipad = FakeSession("ipad", "ios")
+    svc, _ = _services(ipad)
+    res = await r.execute("phone_action", {"action": "shortcut", "target": "Max Timer", "text": "10", "device": "ipad"},
+                          ToolContext(device="laptop", platform="windows", services=svc), None)
+    assert res.ok and ipad.sent[-1]["action"]["url"] == "shortcuts://run-shortcut?name=Max%20Timer&input=text&text=10"
+
+    svc, _ = _services()
+    res = await r.execute("phone_action", {"action": "open_app", "target": "YouTube"},
+                          ToolContext(device="laptop", platform="windows", services=svc), None)
+    assert not res.ok and "isn't connected" in res.content

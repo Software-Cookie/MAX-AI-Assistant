@@ -6,12 +6,12 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from core.app import Max
-from core.server import create_app
-from core.session import Session
-from llm.router import Router
+from brain.core.app import Max
+from brain.core.server import create_app
+from brain.core.session import Session
+from brain.llm.router import Router
 from tests.conftest import ScriptedLLM, fake_embed
-from voice.vad import FRAME
+from brain.voice.vad import FRAME
 
 
 class LoudVAD:
@@ -165,7 +165,7 @@ async def test_follow_up_needs_no_wake_word(app):
 async def test_spoken_confirmation(app):
     app.router = Router([ScriptedLLM([{"text": "", "tools": [("set_mode", {"mode": "online"})]}, "Done."])], [], "smart")
     # set_mode is safe; patch a risky tool via the registry to exercise the confirm path
-    from tools.registry import CONFIRM, Tool, params
+    from brain.tools.registry import CONFIRM, Tool, params
 
     ran = []
 
@@ -238,3 +238,42 @@ def test_http_and_websocket(cfg, monkeypatch):
 
 
 _ = FRAME
+
+
+def test_devices_pairing_contacts_and_presence(cfg, monkeypatch):
+    import brain.core.net as net
+
+    monkeypatch.setattr(net, "tailscale_host", lambda: "laptop.tail0.ts.net")
+    app = Max(cfg, with_voice=False)
+    app.router = Router([ScriptedLLM(["ok"])], [], "smart")
+    app.memory._embed = fake_embed
+
+    async def no_warm(*a, **k):
+        return None
+
+    monkeypatch.setattr(app.ollama, "warm", no_warm)
+    tok = app.devices.add("laptop")
+    h = {"Authorization": f"Bearer {tok}"}
+    with TestClient(create_app(app)) as client:
+        r = client.post("/api/devices/pair", headers=h, json={"name": "pixel"}).json()
+        assert r["link"].startswith("https://laptop.tail0.ts.net/#token=") and "<svg" in r["qr_svg"]
+        assert r["app_link"].startswith("max://pair?url=https%3A%2F%2Flaptop.tail0.ts.net&token=")
+        phone_tok = r["link"].split("token=")[1]
+        with client.websocket_connect(f"/ws?token={phone_tok}") as ws:
+            assert json.loads(ws.receive_text())["type"] == "ready"
+            ws.send_text(json.dumps({"type": "hello", "platform": "android", "app": "android-app",
+                                     "caps": ["sms", "open_app"]}))
+            ev = json.loads(ws.receive_text())
+            while ev["type"] != "presence" or not ev["devices"] or ev["devices"][0]["app"] != "android-app":
+                ev = json.loads(ws.receive_text())
+            assert ev["devices"][0]["device"] == "pixel" and ev["devices"][0]["caps"] == ["open_app", "sms"]
+            devs = client.get("/api/devices", headers=h).json()
+            assert any(d["name"] == "pixel" and d["online"] for d in devs["paired"])
+        n = client.post("/api/contacts/sync", headers={"Authorization": f"Bearer {phone_tok}"},
+                        json={"contacts": [{"name": "Teja Sai", "phones": ["+91 98480 12345"]}]}).json()
+        assert n["imported"] == 1
+        found = client.get("/api/contacts?q=teja", headers=h).json()["contacts"]
+        assert found[0]["name"] == "Teja Sai"
+        assert client.delete("/api/devices/laptop", headers=h).status_code == 400
+        assert client.delete("/api/devices/pixel", headers=h).json() == {"ok": True}
+        assert client.get("/download").status_code == 200

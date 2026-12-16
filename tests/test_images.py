@@ -7,12 +7,12 @@ import httpx
 import pytest
 from PIL import Image
 
-from core.config import HFProviderCfg, PollinationsCfg
-from gen import safety, templates
-from gen.providers.huggingface import HuggingFaceProvider
-from gen.providers.pollinations import PollinationsProvider
-from gen.service import ImageService
-from gen.types import ContentBlocked, GenRequest, GenResult, ProviderError
+from brain.core.config import HFProviderCfg, PollinationsCfg
+from brain.gen import safety, templates
+from brain.gen.providers.huggingface import HuggingFaceProvider
+from brain.gen.providers.pollinations import PollinationsProvider
+from brain.gen.service import ImageService
+from brain.gen.types import ContentBlocked, GenRequest, GenResult, ProviderError
 
 
 def png(w=64, h=64, fmt="PNG") -> bytes:
@@ -225,7 +225,7 @@ async def test_huggingface_request(monkeypatch):
 # ---- job queue end-to-end -----------------------------------------------------------------
 @pytest.fixture
 async def max_app(cfg):
-    from core.app import Max
+    from brain.core.app import Max
 
     a = Max(cfg, with_voice=False)
     a.schedule_brain_warmup = lambda: None
@@ -350,8 +350,8 @@ def test_new_arch_workflows_pick_the_right_loaders(name):
 
 
 def test_every_profile_and_model_is_consistent():
-    from core.config import load_config
-    from core.downloads_images import needed_models, plan
+    from brain.core.config import load_config
+    from brain.core.downloads_images import needed_models, plan
 
     cfg = load_config()
     for prof in cfg.profiles:
@@ -372,9 +372,9 @@ def test_every_profile_and_model_is_consistent():
 
 
 def test_local_provider_routes_archs_and_reports_missing(tmp_path):
-    from core.config import ImageModel, ImagesCfg, Profile
-    from gen.comfy import Comfy
-    from gen.providers.local import LocalComfyProvider
+    from brain.core.config import ImageModel, ImagesCfg, Profile
+    from brain.gen.comfy import Comfy
+    from brain.gen.providers.local import LocalComfyProvider
 
     root = tmp_path / "comfy"
     for rel in ("diffusion_models/k.gguf", "text_encoders/q.gguf", "vae/v.safetensors", "checkpoints/ds.safetensors"):
@@ -402,7 +402,7 @@ def test_local_provider_routes_archs_and_reports_missing(tmp_path):
 
 # ---- Phase 3: prompt enhancer -------------------------------------------------------------------
 async def test_enhancer_parses_json_and_variants():
-    from gen import enhance
+    from brain.gen import enhance
 
     async def js(q):
         assert "red fox" in q and "60 words" in q
@@ -454,8 +454,8 @@ def test_image_http_api(cfg, monkeypatch):
 
     from fastapi.testclient import TestClient
 
-    from core.app import Max
-    from core.server import create_app
+    from brain.core.app import Max
+    from brain.core.server import create_app
 
     app = Max(cfg, with_voice=False)
 

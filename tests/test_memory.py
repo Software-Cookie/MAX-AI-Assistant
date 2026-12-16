@@ -1,5 +1,5 @@
-from memory.manager import MemoryManager
-from memory.store import Store
+from brain.memory.manager import MemoryManager
+from brain.memory.store import Store
 from tests.conftest import fake_embed
 
 

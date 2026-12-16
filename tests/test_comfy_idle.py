@@ -5,7 +5,7 @@ previous job looked idle, idle_watch stopped it mid-boot, and ensure_running cra
 "'NoneType' object has no attribute 'poll'"."""
 import time
 
-from gen.comfy import Comfy
+from brain.gen.comfy import Comfy
 
 
 def make(tmp_path):
@@ -36,7 +36,7 @@ async def test_stop_during_boot_gives_clean_error(tmp_path, monkeypatch):
     """Even if something stops ComfyUI while it boots, the error is a ComfyError, not AttributeError."""
     import pytest
 
-    from gen.comfy import ComfyError
+    from brain.gen.comfy import ComfyError
 
     c = make(tmp_path)
     (tmp_path / "main.py").write_text("")
@@ -48,7 +48,7 @@ async def test_stop_during_boot_gives_clean_error(tmp_path, monkeypatch):
         def terminate(self): pass
         def wait(self, timeout=None): return 0
 
-    import gen.comfy as mod
+    import brain.gen.comfy as mod
     monkeypatch.setattr(mod.subprocess, "Popen", lambda *a, **k: FakeProc())
     calls = {"n": 0}
 

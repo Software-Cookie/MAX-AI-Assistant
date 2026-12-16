@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from llm.base import LLMError
-from llm.openai_compat import OpenAICompatProvider
+from brain.llm.base import LLMError
+from brain.llm.openai_compat import OpenAICompatProvider
 
 
 def sse(*chunks):

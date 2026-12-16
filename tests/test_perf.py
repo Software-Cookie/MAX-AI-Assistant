@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from memory.store import Store
+from brain.memory.store import Store
 
 
 def test_vector_cache_appends_instead_of_reloading(tmp_path):
@@ -65,7 +65,7 @@ def test_conversation_indexes_exist(tmp_path):
 
 
 def test_gallery_meta_cache_refreshes_when_sidecar_changes(cfg):
-    from core.app import Max
+    from brain.core.app import Max
 
     app = Max(cfg, with_voice=False)
     d = app.jobs.images_dir

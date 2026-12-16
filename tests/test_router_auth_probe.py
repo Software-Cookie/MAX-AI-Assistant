@@ -1,8 +1,8 @@
-from core.auth import DeviceRegistry
-from core.config import Profile
-from core.hardware import GPU, HardwareInfo, select_profile
-from core.state import OFFLINE, ONLINE, State
-from llm.router import Router, is_complex
+from brain.core.auth import DeviceRegistry
+from brain.core.config import Profile
+from brain.core.hardware import GPU, HardwareInfo, select_profile
+from brain.core.state import OFFLINE, ONLINE, State
+from brain.llm.router import Router, is_complex
 
 
 class P:

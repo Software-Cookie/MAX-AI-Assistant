@@ -42,7 +42,7 @@ if ($Images) { $argsMax += @("--images-engine", $Images) }
 if ($NoMic) { $argsMax += "--no-mic" }
 if ($Hidden) {
   $pyw = Join-Path $Root ".venv\Scripts\pythonw.exe"
-  Start-Process $pyw -ArgumentList (@("-m", "core.cli") + $argsMax + "--quiet") -WorkingDirectory $Root -WindowStyle Hidden
+  Start-Process $pyw -ArgumentList (@("-m", "brain.core.cli") + $argsMax + "--quiet") -WorkingDirectory $Root -WindowStyle Hidden
   Write-Host "MAX started in the background. Logs: D:\MAX\logs\max.log"
 } else {
   & $max @argsMax

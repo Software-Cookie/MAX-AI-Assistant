@@ -10,8 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.config import get_config  # noqa: E402
-from core.hardware import disk_free_gb, probe  # noqa: E402
+from brain.core.config import get_config  # noqa: E402
+from brain.core.hardware import disk_free_gb, probe  # noqa: E402
 
 
 def main() -> int:

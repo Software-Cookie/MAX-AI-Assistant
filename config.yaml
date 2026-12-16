@@ -100,22 +100,35 @@ llm:
   max_tool_rounds: 6
   request_timeout_s: 180
 
-# ONLINE mode (free tiers). A provider is used only if its key exists in .env.
+# ONLINE mode: a pool of free cloud models, tried in order. A model that is rate-limited or slow is skipped
+# for a while and the next one answers, so MAX keeps responding. Local Ollama is always the last fallback.
+# Order measured 2026-12-16 on real MAX commands ("send hi to Teja", "play lofi on YouTube"):
+#   groq gpt-oss-120b 0.2-0.6 s, gemini 3.5 flash-lite 0.8-1.6 s, groq gpt-oss-20b 0.4-0.5 s,
+#   openrouter toolcall-fast ~1 s; local qwen3:4b on a GTX 1650 10-20 s.
+# Free quotas are per model (Groq: 100 requests/day, 8k tokens/min each), so several models share the load.
 online:
-  policy: smart                # smart = only long / complex requests go online; always = everything
+  policy: always               # always = cloud first for every request; smart = only long/complex ones
   providers:
-    - name: gemini
-      base_url: https://generativelanguage.googleapis.com/v1beta/openai
-      key_env: GEMINI_API_KEY
-      model: gemini-flash-latest
-    - name: groq
-      base_url: https://api.groq.com/openai/v1
-      key_env: GROQ_API_KEY
-      model: openai/gpt-oss-120b
-    - name: openrouter
-      base_url: https://openrouter.ai/api/v1
-      key_env: OPENROUTER_API_KEY
-      model: openrouter/free
+    - { name: groq-120b, base_url: https://api.groq.com/openai/v1, key_env: GROQ_API_KEY,
+        model: openai/gpt-oss-120b, extra: { reasoning_effort: low } }
+    - { name: gemini-lite, base_url: https://generativelanguage.googleapis.com/v1beta/openai, key_env: GEMINI_API_KEY,
+        model: gemini-3.5-flash-lite, vision: true }
+    - { name: groq-20b, base_url: https://api.groq.com/openai/v1, key_env: GROQ_API_KEY,
+        model: openai/gpt-oss-20b, extra: { reasoning_effort: low } }
+    - { name: groq-qwen, base_url: https://api.groq.com/openai/v1, key_env: GROQ_API_KEY,
+        model: qwen/qwen3.8-27b, extra: { reasoning_effort: none } }
+    - { name: openrouter-tools, base_url: https://openrouter.ai/api/v1, key_env: OPENROUTER_API_KEY,
+        model: "scaledown/toolcall-fast:free" }
+    - { name: gemini-3.1-lite, base_url: https://generativelanguage.googleapis.com/v1beta/openai, key_env: GEMINI_API_KEY,
+        model: gemini-3.1-flash-lite, vision: true }
+    - { name: openrouter-free, base_url: https://openrouter.ai/api/v1, key_env: OPENROUTER_API_KEY,
+        model: openrouter/free }
+
+# Sending messages ("send hi to Teja", "tell Mom I'm on my way on WhatsApp").
+messaging:
+  default_app: whatsapp        # used when you don't name an app
+  confirm: ambiguous           # always | ambiguous (ask only if the name could mean two people) | never
+  default_country_code: "91"   # added to 10-digit phone numbers for WhatsApp links
 
 voice:
   local_mic: true              # listen on the laptop mic for "Hey Max" when the server runs
@@ -134,6 +147,10 @@ voice:
   tts_voice: am_michael        # Kokoro voice (am_michael, am_adam, bm_george, af_heart, hf_alpha ...)
   tts_speed: 1.05
   tts_model: kokoro-v1.0.onnx  # full precision is faster than int8 on Ryzen CPUs
+  echo_guard_s: 0.8            # ignore the laptop mic this long after MAX stops talking (stops MAX hearing itself)
+  stt_hints: ["Max", "WhatsApp", "Telegram", "YouTube", "Chrome", "Spotify", "Instagram"]  # + your contact names
+  cloud_stt: false             # true = in ONLINE mode, commands are transcribed by Groq Whisper large-v3-turbo
+  levels: true                 # stream voice loudness to the apps so the orb moves with your voice
 
 images:
   comfy_url: http://127.0.0.1:8188

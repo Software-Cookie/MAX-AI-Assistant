@@ -7,8 +7,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from core.config import Config, Profile  # noqa: E402
-from llm.base import LLMEvent, ToolCall  # noqa: E402
+from brain.core.config import Config, Profile  # noqa: E402
+from brain.llm.base import LLMEvent, ToolCall  # noqa: E402
 
 
 @pytest.fixture

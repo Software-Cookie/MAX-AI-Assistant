@@ -19,7 +19,7 @@ if ($Remove) {
 $pyw = Join-Path $Root ".venv\Scripts\pythonw.exe"
 if (-not (Test-Path $pyw)) { throw "Run setup\install.ps1 first (.venv missing)." }
 # pythonw = no console window. Logs go to <data>\logs\max.log.
-$action = New-ScheduledTaskAction -Execute $pyw -Argument "-m core.cli serve --quiet" -WorkingDirectory $Root
+$action = New-ScheduledTaskAction -Execute $pyw -Argument "-m brain.core.cli serve --quiet" -WorkingDirectory $Root
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $trigger.Delay = "PT20S"  # give Ollama / audio devices a moment after logon
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `

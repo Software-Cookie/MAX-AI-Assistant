@@ -5,7 +5,7 @@ import threading
 
 import numpy as np
 
-from memory.store import Store
+from brain.memory.store import Store
 
 
 def test_concurrent_writers_lose_nothing(tmp_path):
